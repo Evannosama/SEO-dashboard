@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon Business SEO — Tableau de bord</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface2: #F0EFE9;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.15);
+    --text: #1A1916;
+    --text-muted: #7A7870;
+    --text-hint: #B0AFA8;
+    --teal: #0F6E56;
+    --teal-bg: #E1F5EE;
+    --teal-mid: #1D9E75;
+    --purple: #3C3489;
+    --purple-bg: #EEEDFE;
+    --amber: #633806;
+    --amber-bg: #FAEEDA;
+    --accent: #1D9E75;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .logo-text {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .logo-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .progress-chip {
+    background: var(--teal-bg);
+    color: var(--teal);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .reset-btn {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: none;
+    border: 1px solid var(--border-strong);
+    border-radius: 99px;
+    padding: 4px 12px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .reset-btn:hover { background: var(--surface2); }
+
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+
+  .metric-val {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .metric-sub {
+    font-size: 11px;
+    color: var(--text-hint);
+    margin-top: 2px;
+  }
+
+  .progress-bar-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .progress-label-text {
+    font-size: 12px;
+    color: var(--text-muted);
+    min-width: 90px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 5px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  .bar-pct {
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Mono', monospace;
+    min-width: 36px;
+    text-align: right;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--border-strong);
+    cursor: pointer;
+    color: var(--text-muted);
+    background: var(--surface);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    font-weight: 400;
+  }
+
+  .tab:hover { border-color: var(--text-hint); color: var(--text); }
+
+  .tab.active {
+    background: var(--text);
+    color: white;
+    border-color: var(--text);
+    font-weight: 500;
+  }
+
+  .phase-content { display: none; }
+  .phase-content.active { display: block; }
+
+  .steps { display: flex; flex-direction: column; gap: 8px; }
+
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .step:hover { border-color: var(--border-strong); transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+
+  .step.done { opacity: 0.45; }
+  .step.done .step-title { text-decoration: line-through; }
+
+  .check-circle {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+    font-size: 12px;
+    color: white;
+  }
+
+  .step.done .check-circle {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .step-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 3px;
+    line-height: 1.4;
+  }
+
+  .step-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 99px;
+    font-weight: 500;
+    margin-top: 7px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .pill-teal { background: var(--teal-bg); color: var(--teal); }
+  .pill-purple { background: var(--purple-bg); color: var(--purple); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber); }
+  .pill-gray { background: var(--surface2); color: var(--text-muted); }
+
+  .prompt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+  }
+
+  .prompt-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .prompt-tag {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .prompt-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin: 2px 0 4px;
+  }
+
+  .prompt-preview {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.55;
+    font-style: italic;
+    flex: 1;
+  }
+
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 6px 12px;
+    background: none;
+    cursor: pointer;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    margin-top: 10px;
+    transition: all 0.15s;
+    width: fit-content;
+  }
+
+  .copy-btn:hover { background: var(--surface2); }
+  .copy-btn.copied { background: var(--teal-bg); color: var(--teal); border-color: var(--teal-mid); }
+
+  .sim-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+
+  .sim-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    min-width: 180px;
+  }
+
+  .sim-val {
+    font-weight: 500;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+  }
+
+  input[type=range] {
+    flex: 1;
+    accent-color: var(--accent);
+    height: 4px;
+    cursor: pointer;
+  }
+
+  .rev-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-top: 1.5rem;
+  }
+
+  .rev-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+
+  .rev-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+
+  .rev-val {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .rev-note {
+    font-size: 11px;
+    color: var(--text-hint);
+    margin-top: 2px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1.5rem 0;
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 1rem; }
+    main { padding: 1.25rem 1rem; }
+    .sim-label { min-width: 120px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <div>
+      <div class="logo-text">Business SEO</div>
+      <div class="logo-sub">Tableau de bord</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="progress-chip" id="header-pct">0 / 18 étapes</div>
+    <button class="reset-btn" onclick="resetAll()">↺ Réinitialiser</button>
+  </div>
+</header>
+
+<main>
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Objectif</div>
+      <div class="metric-val">1 000 €</div>
+      <div class="metric-sub">En 4–5 mois</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Par article</div>
+      <div class="metric-val">80 €</div>
+      <div class="metric-sub">Tarif de départ</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Temps / article</div>
+      <div class="metric-val">45 min</div>
+      <div class="metric-sub">Workflow IA</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Complétées</div>
+      <div class="metric-val" id="done-count">0</div>
+      <div class="metric-sub">étapes cochées</div>
+    </div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-label-text">Progression</div>
+    <div class="bar-track"><div class="bar-fill" id="bar-fill"></div></div>
+    <div class="bar-pct" id="bar-pct">0%</div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="phases-container"></div>
+</main>
+
+<script>
+const phases = [
+  { id:"setup", label:"Phase 1 — Se former", steps:[
+    { title:"Comprendre le SEO en 2h", desc:"Regarde 3 vidéos Twaino sur YouTube : structure d'un article, intention de recherche, maillage interne.", time:"2h", type:"purple" },
+    { title:"Maîtriser Ubersuggest", desc:"Crée un compte gratuit. Cherche 5 mots-clés sur un sujet que tu connais et note le volume + la difficulté.", time:"30 min", type:"teal" },
+    { title:"Apprendre à briefer ChatGPT", desc:"Teste ton premier prompt de rédaction (voir onglet Prompts). Un bon brief = 80% du travail fait.", time:"30 min", type:"amber" },
+    { title:"Installer le workflow IA", desc:"Ouvre ChatGPT + Claude dans deux onglets. ChatGPT génère, Claude humanise. C'est ton moteur.", time:"15 min", type:"gray" },
+  ]},
+  { id:"portfolio", label:"Phase 2 — Portfolio", steps:[
+    { title:"Rédiger l'article démo n°1", desc:"Sujet : '5 erreurs SEO des petits e-commerces'. Applique le workflow complet. Chrono-toi.", time:"45 min", type:"purple" },
+    { title:"Rédiger l'article démo n°2", desc:"Sujet : 'Comment créer une fiche Google My Business efficace'. Deuxième passage du workflow.", time:"45 min", type:"purple" },
+    { title:"Créer le portfolio Notion", desc:"Une page publique avec : ta bio, tes 2 articles, ta grille tarifaire, un lien de contact.", time:"1h", type:"teal" },
+    { title:"Passer dans ZeroGPT", desc:"Teste tes 2 articles sur zerogpt.com. Score < 20% = bon. Sinon, retravaille avec Claude.", time:"15 min", type:"amber" },
+  ]},
+  { id:"clients", label:"Phase 3 — Clients", steps:[
+    { title:"Créer le profil Malt", desc:"Titre : 'Consultant contenu SEO | Méthode hybride IA + expertise'. Colle tes 2 articles démo en référence.", time:"45 min", type:"teal" },
+    { title:"Identifier 20 cibles", desc:"Agences web locales, blogs thématiques actifs, e-commerces Shopify sans blog. Note-les dans un Google Sheet.", time:"1h", type:"purple" },
+    { title:"Envoyer 5 messages/jour", desc:"LinkedIn ou email direct. Utilise le script de prospection (onglet Prompts). Personnalise les 2 premières lignes.", time:"30 min/j", type:"amber" },
+    { title:"Relancer à J+5", desc:"80% des réponses viennent d'une relance. Message court : 'Bonjour, je me permets de revenir vers vous…'", time:"15 min", type:"gray" },
+  ]},
+  { id:"livraison", label:"Phase 4 — Livrer", steps:[
+    { title:"Envoyer le devis", desc:"Sur Facture.net (gratuit). Inclus : nb d'articles, tarif, délai, acompte 50% si pack mensuel.", time:"20 min", type:"teal" },
+    { title:"Récupérer le brief client", desc:"Demande : audience cible, ton de communication, 3 concurrents, mot-clé principal souhaité.", time:"15 min", type:"purple" },
+    { title:"Appliquer le workflow 45 min", desc:"1. Mot-clé Ubersuggest (5 min) → 2. Brief ChatGPT (5 min) → 3. Génération + relecture Claude (25 min) → 4. SEO on-page (10 min).", time:"45 min", type:"amber" },
+    { title:"Livrer sur Google Docs", desc:"Crée un dossier Drive par client. Partage en mode 'commentateur'. Ajoute les balises meta en bas du doc.", time:"10 min", type:"teal" },
+  ]},
+  { id:"growth", label:"Phase 5 — Croissance", steps:[
+    { title:"Demander un témoignage", desc:"Dès la livraison : 'Pouvez-vous me laisser un avis Google ou un texte pour mon portfolio ?' — 9/10 acceptent.", time:"2 min", type:"teal" },
+    { title:"Augmenter les tarifs", desc:"Après 5 articles livrés : passe à 100 €. Après 15 : 120 €. Le marché paie ceux qui ont des preuves.", time:"—", type:"purple" },
+  ]},
+];
+
+const prompts = [
+  {
+    tag:"Génération article",
+    title:"Prompt principal ChatGPT",
+    preview:'"Tu es un expert SEO. Rédige un article de 800 mots sur [sujet], optimisé pour le mot-clé [mot-clé]..."',
+    full:`Tu es un expert SEO et rédacteur web. Rédige un article de 800 mots optimisé pour le mot-clé "[MOT-CLÉ]".
+
+Structure :
+- H1 accrocheur avec le mot-clé
+- Introduction (problème + promesse)
+- 3 à 4 H2 avec sous-sections
+- Conclusion avec appel à l'action
+
+Ton : [professionnel / accessible / expert]. Audience : [TYPE D'AUDIENCE].
+Ajoute des exemples concrets. Évite le jargon inutile.
+Termine avec une balise title (60 car.) et une meta description (155 car.).`
+  },
+  {
+    tag:"Humanisation",
+    title:"Prompt Claude — relecture",
+    preview:'"Réécris ce texte pour qu\'il sonne humain, naturel, sans tournures IA comme \'il est essentiel de\'..."',
+    full:`Réécris le texte suivant pour qu'il sonne naturel et humain. Supprime toutes les tournures typiques de l'IA : "il est essentiel de", "dans un monde où", "en conclusion", "il convient de noter", "n'hésitez pas à".
+
+Conserve le sens exact, la structure et les mots-clés SEO. Rends le texte plus direct, plus vivant, comme rédigé par un expert qui parle à un ami.
+
+[COLLE TON TEXTE ICI]`
+  },
+  {
+    tag:"Stratégie contenu",
+    title:"Prompt idées d'articles",
+    preview:'"Génère 10 idées d\'articles SEO pour une entreprise qui vend [produit/service] à [audience]..."',
+    full:`Tu es un consultant SEO. Génère 10 idées d'articles de blog pour une entreprise qui [ACTIVITÉ] et cible [AUDIENCE].
+
+Pour chaque idée donne :
+- Le titre H1 optimisé
+- Le mot-clé principal
+- L'intention de recherche (info / transactionnelle / navigationnelle)
+- Le volume estimé (faible / moyen / élevé)
+
+Prioritise les mots-clés à faible concurrence et forte intention d'achat.`
+  },
+  {
+    tag:"Prospection",
+    title:"Message LinkedIn",
+    preview:'"Bonjour [Prénom], j\'ai vu que vous gérez [type de site]. Je propose de la rédaction SEO en sous-traitance..."',
+    full:`Bonjour [Prénom],
+
+J'ai vu que vous gérez [TYPE DE SITE / AGENCE]. Je propose de la rédaction SEO en sous-traitance — articles optimisés, livrés en 48h, à partir de 80 €.
+
+Je peux vous envoyer 2 exemples si vous voulez juger du style.
+
+Ça vous intéresserait d'en discuter ?`
+  },
+];
+
+const STORAGE_KEY = 'seo-dashboard-done-v1';
+let done = new Set();
+try { done = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); } catch(e) {}
+
+const totalSteps = phases.reduce((a, p) => a + p.steps.length, 0);
+
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...done])); } catch(e) {} }
+
+function updateProgress() {
+  const n = done.size;
+  const pct = Math.round((n / totalSteps) * 100);
+  document.getElementById('done-count').textContent = n;
+  document.getElementById('bar-fill').style.width = pct + '%';
+  document.getElementById('bar-pct').textContent = pct + '%';
+  document.getElementById('header-pct').textContent = n + ' / ' + totalSteps + ' étapes';
+}
+
+function resetAll() {
+  if (!confirm('Réinitialiser toute la progression ?')) return;
+  done.clear(); save();
+  document.querySelectorAll('.step').forEach(el => {
+    el.classList.remove('done');
+    el.querySelector('.check-circle').textContent = '';
+  });
+  updateProgress();
+}
+
+function buildTabs() {
+  const el = document.getElementById('tabs');
+  phases.forEach((p, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (i === 0 ? ' active' : '');
+    btn.textContent = p.label;
+    btn.onclick = () => switchTab(p.id, btn);
+    el.appendChild(btn);
+  });
+  ['Prompts IA', 'Simulateur'].forEach((label, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab';
+    btn.textContent = label;
+    const id = i === 0 ? 'prompts' : 'revenue';
+    btn.onclick = () => switchTab(id, btn);
+    el.appendChild(btn);
+  });
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.phase-content').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('phase-' + id).classList.add('active');
+}
+
+function buildPhases() {
+  const container = document.getElementById('phases-container');
+
+  phases.forEach((p, pi) => {
+    const div = document.createElement('div');
+    div.className = 'phase-content' + (pi === 0 ? ' active' : '');
+    div.id = 'phase-' + p.id;
+    const stepsDiv = document.createElement('div');
+    stepsDiv.className = 'steps';
+    p.steps.forEach((s, si) => {
+      const id = p.id + '-' + si;
+      const isDone = done.has(id);
+      const step = document.createElement('div');
+      step.className = 'step' + (isDone ? ' done' : '');
+      step.innerHTML = `
+        <div class="check-circle">${isDone ? '✓' : ''}</div>
+        <div style="flex:1">
+          <div class="step-title">${s.title}</div>
+          <div class="step-desc">${s.desc}</div>
+          <span class="pill pill-${s.type === 'gray' ? 'gray' : s.type}">${s.time}</span>
+        </div>`;
+      step.onclick = () => {
+        if (done.has(id)) {
+          done.delete(id);
+          step.classList.remove('done');
+          step.querySelector('.check-circle').textContent = '';
+        } else {
+          done.add(id);
+          step.classList.add('done');
+          step.querySelector('.check-circle').textContent = '✓';
+        }
+        save(); updateProgress();
+      };
+      stepsDiv.appendChild(step);
+    });
+    div.appendChild(stepsDiv);
+    container.appendChild(div);
+  });
+
+  // Prompts tab
+  const pd = document.createElement('div');
+  pd.className = 'phase-content';
+  pd.id = 'phase-prompts';
+  pd.innerHTML = '<div class="section-label">Prompts prêts à l\'emploi</div>';
+  const pg = document.createElement('div');
+  pg.className = 'prompt-grid';
+  prompts.forEach(pr => {
+    const pc = document.createElement('div');
+    pc.className = 'prompt-card';
+    pc.innerHTML = `
+      <div class="prompt-tag">${pr.tag}</div>
+      <div class="prompt-title">${pr.title}</div>
+      <div class="prompt-preview">${pr.preview}</div>
+      <button class="copy-btn">⎘ Copier le prompt</button>`;
+    const btn = pc.querySelector('button');
+    btn.onclick = () => {
+      navigator.clipboard.writeText(pr.full).catch(() => {});
+      btn.textContent = '✓ Copié !';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '⎘ Copier le prompt'; btn.classList.remove('copied'); }, 2000);
+    };
+    pg.appendChild(pc);
+  });
+  pd.appendChild(pg);
+  container.appendChild(pd);
+
+  // Revenue tab
+  const rd = document.createElement('div');
+  rd.className = 'phase-content';
+  rd.id = 'phase-revenue';
+  rd.innerHTML = `
+    <div class="section-label">Simulateur de revenus</div>
+    <div class="sim-row">
+      <div class="sim-label">Articles / mois : <span class="sim-val" id="art-out">4</span></div>
+      <input type="range" min="1" max="20" value="4" step="1" id="art-slider">
+    </div>
+    <div class="sim-row">
+      <div class="sim-label">Tarif par article : <span class="sim-val" id="rate-out">80 €</span></div>
+      <input type="range" min="40" max="200" value="80" step="10" id="rate-slider">
+    </div>
+    <div class="rev-grid" id="rev-grid"></div>`;
+  container.appendChild(rd);
+
+  document.getElementById('art-slider').oninput = updateRev;
+  document.getElementById('rate-slider').oninput = updateRev;
+  updateRev();
+}
+
+function updateRev() {
+  const arts = parseInt(document.getElementById('art-slider').value);
+  const rate = parseInt(document.getElementById('rate-slider').value);
+  document.getElementById('art-out').textContent = arts;
+  document.getElementById('rate-out').textContent = rate + ' €';
+  const monthly = arts * rate;
+  const time = Math.round(arts * 0.75);
+  const hourly = time > 0 ? Math.round(monthly / time) : 0;
+  const toGoal = Math.ceil(1000 / monthly);
+  document.getElementById('rev-grid').innerHTML = `
+    <div class="rev-card"><div class="rev-label">Revenu mensuel</div><div class="rev-val">${monthly} €</div><div class="rev-note">${arts} articles × ${rate} €</div></div>
+    <div class="rev-card"><div class="rev-label">Temps de travail</div><div class="rev-val">${time}h</div><div class="rev-note">~45 min / article</div></div>
+    <div class="rev-card"><div class="rev-label">Taux horaire</div><div class="rev-val">${hourly} €/h</div><div class="rev-note">Workflow IA optimisé</div></div>
+    <div class="rev-card"><div class="rev-label">Mois pour 1 000 €</div><div class="rev-val">${toGoal} mois</div><div class="rev-note">À ce rythme</div></div>`;
+}
+
+buildTabs();
+buildPhases();
+updateProgress();
+</script>
+</body>
+</html>
